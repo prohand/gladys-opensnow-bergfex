@@ -1,41 +1,54 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
-//
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
+// Scene actions (manifest `scene_actions`), registered by index.js with
 // `gladys.onSceneAction(key, ...)`.
 //
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
+//   - get_snow_report: read the report of ONE resort now and hand its values
+//     to the next actions of the scene (outputs);
+//   - refresh_snow_reports: refresh every followed resort now.
 //
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// Both refresh WITHOUT firing scene events (a scene action must never fire a
+// trigger: a scene bound to it would loop); the next scheduled refresh fires
+// them. Scene TRIGGERS live in src/events.js.
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
 
 const logger = createLogger({ name: 'scenes' });
 
+/** Scene outputs of a report: declared keys only, unknown (null) values left out. */
+export function reportOutputs(report, error) {
+  const outputs = {
+    reachable: !error,
+    resort_name: report?.name,
+    status: report?.status,
+    snow_mountain: report?.snowMountain,
+    snow_valley: report?.snowValley,
+    new_snow: report?.newSnow,
+    lifts_open: report?.liftsOpen,
+    snow_condition: report?.snowCondition,
+  };
+  return Object.fromEntries(
+    Object.entries(outputs).filter(([, value]) => value !== null && value !== undefined),
+  );
+}
+
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  async get_snow_report(service, { fields }) {
+    logger.info(`Scene action get_snow_report <- ${fields.resort}`);
+    const resort = service.findResort(fields.resort);
+    if (!resort) {
+      // Fails this action only: the resort was removed from the configuration.
+      throw new Error(`This resort is no longer followed: ${fields.resort}`);
+    }
+    const { report, error } = await service.refreshResort(resort, { emitEvents: false });
+    service.onRefreshed();
+    return reportOutputs(report, error);
+  },
+
+  async refresh_snow_reports(service) {
+    logger.info('Scene action refresh_snow_reports');
+    const results = await service.refreshAll({ emitEvents: false });
+    const failed = results.filter((result) => result.error).length;
+    return { refreshed: results.length - failed, failed };
   },
 };

@@ -1,8 +1,8 @@
 # OpenSnow / Bergfex
 
-Enneigement des stations
+Snow conditions of ski resorts in [Gladys Assistant](https://gladysassistant.com): snow depth on the mountain and in the valley, fresh snow, open lifts and pistes, snow condition and avalanche danger, from [bergfex](https://www.bergfex.com) and the [OpenSnow API](https://opensnow.com/api/). One device per resort, scene triggers (fresh snow, resort opened or closed, new report, report unavailable), scene actions and a dashboard widget.
 
-_Intégration OpenSnow / Bergfex pour Gladys Assistant._
+_Enneigement des stations de ski dans Gladys, via bergfex et OpenSnow._
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 

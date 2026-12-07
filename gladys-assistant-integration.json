@@ -3,177 +3,671 @@
   "type": "device",
   "name": "OpenSnow / Bergfex",
   "description": {
-    "en": "Enneigement des stations",
-    "fr": "Intégration OpenSnow / Bergfex pour Gladys Assistant.",
-    "de": "OpenSnow / Bergfex-Integration für Gladys Assistant.",
-    "es": "Integración de OpenSnow / Bergfex para Gladys Assistant."
+    "en": "Snow depth, fresh snow and open lifts of ski resorts, from bergfex and OpenSnow.",
+    "fr": "Enneigement, neige fraîche et remontées ouvertes des stations de ski, via bergfex et OpenSnow.",
+    "de": "Schneehöhe, Neuschnee und offene Lifte der Skigebiete, über bergfex und OpenSnow.",
+    "es": "Nieve, nieve nueva y remontes abiertos de las estaciones de esquí, con bergfex y OpenSnow."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-opensnow-bergfex:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-opensnow-bergfex/main/cover.png",
   "categories": ["environment", "leisure"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Resorts to follow",
+        "fr": "Stations à suivre",
+        "de": "Skigebiete",
+        "es": "Estaciones a seguir"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Each resort becomes a device with its snow depths, fresh snow and open lifts. bergfex covers the Alps and Central Europe with no account; OpenSnow needs an API key, reserved to its partners.",
+        "fr": "Chaque station devient un appareil avec son enneigement, sa neige fraîche et ses remontées ouvertes. bergfex couvre les Alpes et l'Europe centrale sans compte ; OpenSnow demande une clé d'API, réservée à ses partenaires.",
+        "de": "Jedes Skigebiet wird ein Gerät mit Schneehöhen, Neuschnee und offenen Liften. bergfex deckt die Alpen und Mitteleuropa ohne Konto ab; OpenSnow braucht einen API-Schlüssel, der Partnern vorbehalten ist.",
+        "es": "Cada estación se convierte en un dispositivo con su nieve, nieve nueva y remontes abiertos. bergfex cubre los Alpes y Europa central sin cuenta; OpenSnow necesita una clave de API, reservada a sus socios."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.bergfex.com/schneebericht/",
+          "label": {
+            "en": "bergfex snow reports",
+            "fr": "Bulletins d'enneigement bergfex",
+            "de": "bergfex Schneeberichte",
+            "es": "Partes de nieve de bergfex"
+          }
+        },
+        {
+          "url": "https://opensnow.com/api/",
+          "label": {
+            "en": "OpenSnow API",
+            "fr": "API d'OpenSnow",
+            "de": "OpenSnow-API",
+            "es": "API de OpenSnow"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "bergfex_resorts",
+      "type": "string",
+      "label": {
+        "en": "bergfex resorts",
+        "fr": "Stations bergfex",
+        "de": "bergfex-Skigebiete",
+        "es": "Estaciones de bergfex"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Resort page paths or addresses on bergfex.com, separated by commas.",
+        "fr": "Chemins ou adresses des pages des stations sur bergfex.com, séparés par des virgules.",
+        "de": "Pfade oder Adressen der Skigebietsseiten auf bergfex.com, durch Kommas getrennt.",
+        "es": "Rutas o direcciones de las páginas de las estaciones en bergfex.com, separadas por comas."
+      },
+      "placeholder": {
+        "en": "e.g. serfaus-fiss-ladis, les-saisies",
+        "fr": "ex. serfaus-fiss-ladis, les-saisies",
+        "de": "z. B. serfaus-fiss-ladis, les-saisies",
+        "es": "p. ej. serfaus-fiss-ladis, les-saisies"
+      },
+      "required": false
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "opensnow_api_key",
+      "type": "secret",
+      "label": {
+        "en": "OpenSnow API key",
+        "fr": "Clé d'API OpenSnow",
+        "de": "OpenSnow-API-Schlüssel",
+        "es": "Clave de API de OpenSnow"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "Optional. Given by OpenSnow to its commercial partners.",
+        "fr": "Facultative. Fournie par OpenSnow à ses partenaires commerciaux.",
+        "de": "Optional. Von OpenSnow an seine Geschäftspartner vergeben.",
+        "es": "Opcional. OpenSnow la entrega a sus socios comerciales."
+      },
+      "required": false
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "key": "opensnow_resorts",
+      "type": "string",
+      "label": {
+        "en": "OpenSnow resorts",
+        "fr": "Stations OpenSnow",
+        "de": "OpenSnow-Skigebiete",
+        "es": "Estaciones de OpenSnow"
+      },
+      "description": {
+        "en": "OpenSnow slugs or ids, separated by commas (read only with an API key).",
+        "fr": "Identifiants OpenSnow (slug ou numéro), séparés par des virgules (lus seulement avec une clé d'API).",
+        "de": "OpenSnow-Kennungen (Slug oder Nummer), durch Kommas getrennt (nur mit API-Schlüssel).",
+        "es": "Identificadores de OpenSnow (slug o número), separados por comas (solo con clave de API)."
+      },
+      "placeholder": {
+        "en": "e.g. alta, vail",
+        "fr": "ex. alta, vail",
+        "de": "z. B. alta, vail",
+        "es": "p. ej. alta, vail"
+      },
+      "required": false
+    },
+    {
+      "key": "update_interval",
+      "type": "number",
+      "label": {
+        "en": "Refresh interval (min)",
+        "fr": "Intervalle de rafraîchissement (min)",
+        "de": "Aktualisierungsintervall (Min.)",
+        "es": "Intervalo de actualización (min)"
+      },
+      "description": {
+        "en": "Minutes between two reads of the snow reports (15 to 1440).",
+        "fr": "Minutes entre deux lectures des bulletins d'enneigement (15 à 1440).",
+        "de": "Minuten zwischen zwei Abrufen der Schneeberichte (15 bis 1440).",
+        "es": "Minutos entre dos lecturas de los partes de nieve (15 a 1440)."
+      },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
-      },
-      "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 30,
+      "min": 15,
+      "max": 1440
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "check_resorts",
+      "label": {
+        "en": "Check the resorts",
+        "fr": "Vérifier les stations",
+        "de": "Skigebiete prüfen",
+        "es": "Comprobar las estaciones"
+      },
+      "timeout_seconds": 120
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "fresh_snow",
+      "label": {
+        "en": "Fresh snow at a resort",
+        "fr": "Neige fraîche dans une station",
+        "de": "Neuschnee in einem Skigebiet",
+        "es": "Nieve nueva en una estación"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A snow report announces new snow in the last 24 hours.",
+        "fr": "Un bulletin annonce de la neige fraîche sur les dernières 24 heures.",
+        "de": "Ein Schneebericht meldet Neuschnee in den letzten 24 Stunden.",
+        "es": "Un parte anuncia nieve nueva en las últimas 24 horas."
       },
       "fields": [
         {
-          "key": "device",
+          "key": "resort",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Resort",
+            "fr": "Station",
+            "de": "Skigebiet",
+            "es": "Estación"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "resort_name",
+          "type": "string",
+          "label": {
+            "en": "Resort name",
+            "fr": "Nom de la station",
+            "de": "Name des Skigebiets",
+            "es": "Nombre de la estación"
+          }
         },
         {
-          "key": "target",
+          "key": "new_snow",
+          "type": "number",
+          "label": {
+            "en": "New snow in 24 h (cm)",
+            "fr": "Neige fraîche en 24 h (cm)",
+            "de": "Neuschnee in 24 h (cm)",
+            "es": "Nieve nueva en 24 h (cm)"
+          }
+        },
+        {
+          "key": "snow_mountain",
+          "type": "number",
+          "label": {
+            "en": "Snow depth on the mountain (cm)",
+            "fr": "Neige au sommet (cm)",
+            "de": "Schneehöhe Berg (cm)",
+            "es": "Nieve en la cima (cm)"
+          }
+        },
+        {
+          "key": "snow_valley",
+          "type": "number",
+          "label": {
+            "en": "Snow depth in the valley (cm)",
+            "fr": "Neige en bas (cm)",
+            "de": "Schneehöhe Tal (cm)",
+            "es": "Nieve en el valle (cm)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "resort_status_changed",
+      "label": {
+        "en": "Resort opened or closed",
+        "fr": "Station ouverte ou fermée",
+        "de": "Skigebiet geöffnet oder geschlossen",
+        "es": "Estación abierta o cerrada"
+      },
+      "description": {
+        "en": "A resort opens or closes (lifts running or not).",
+        "fr": "Une station ouvre ou ferme (remontées en marche ou non).",
+        "de": "Ein Skigebiet öffnet oder schließt (Lifte in Betrieb oder nicht).",
+        "es": "Una estación abre o cierra (remontes en marcha o no)."
+      },
+      "fields": [
+        {
+          "key": "resort",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Resort",
+            "fr": "Station",
+            "de": "Skigebiet",
+            "es": "Estación"
+          }
+        },
+        {
+          "key": "status",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New status",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "open",
+              "label": {
+                "en": "Open",
+                "fr": "Ouverte",
+                "de": "Geöffnet",
+                "es": "Abierta"
+              }
+            },
+            {
+              "value": "closed",
+              "label": {
+                "en": "Closed",
+                "fr": "Fermée",
+                "de": "Geschlossen",
+                "es": "Cerrada"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "resort_name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Resort name",
+            "fr": "Nom de la station",
+            "de": "Name des Skigebiets",
+            "es": "Nombre de la estación"
+          }
+        },
+        {
+          "key": "lifts_open",
+          "type": "number",
+          "label": {
+            "en": "Open lifts",
+            "fr": "Remontées ouvertes",
+            "de": "Offene Lifte",
+            "es": "Remontes abiertos"
+          }
+        }
+      ]
+    },
+    {
+      "key": "snow_report_updated",
+      "label": {
+        "en": "New snow report",
+        "fr": "Nouveau bulletin d'enneigement",
+        "de": "Neuer Schneebericht",
+        "es": "Nuevo parte de nieve"
+      },
+      "description": {
+        "en": "A resort published a new snow report.",
+        "fr": "Une station a publié un nouveau bulletin d'enneigement.",
+        "de": "Ein Skigebiet hat einen neuen Schneebericht veröffentlicht.",
+        "es": "Una estación publicó un nuevo parte de nieve."
+      },
+      "fields": [
+        {
+          "key": "resort",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Resort",
+            "fr": "Station",
+            "de": "Skigebiet",
+            "es": "Estación"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "resort_name",
+          "type": "string",
+          "label": {
+            "en": "Resort name",
+            "fr": "Nom de la station",
+            "de": "Name des Skigebiets",
+            "es": "Nombre de la estación"
+          }
+        },
+        {
+          "key": "status",
+          "type": "string",
+          "label": {
+            "en": "Status (open, closed, unknown)",
+            "fr": "État (open, closed, unknown)",
+            "de": "Status (open, closed, unknown)",
+            "es": "Estado (open, closed, unknown)"
+          }
+        },
+        {
+          "key": "snow_mountain",
+          "type": "number",
+          "label": {
+            "en": "Snow depth on the mountain (cm)",
+            "fr": "Neige au sommet (cm)",
+            "de": "Schneehöhe Berg (cm)",
+            "es": "Nieve en la cima (cm)"
+          }
+        },
+        {
+          "key": "snow_valley",
+          "type": "number",
+          "label": {
+            "en": "Snow depth in the valley (cm)",
+            "fr": "Neige en bas (cm)",
+            "de": "Schneehöhe Tal (cm)",
+            "es": "Nieve en el valle (cm)"
+          }
+        },
+        {
+          "key": "new_snow",
+          "type": "number",
+          "label": {
+            "en": "New snow in 24 h (cm)",
+            "fr": "Neige fraîche en 24 h (cm)",
+            "de": "Neuschnee in 24 h (cm)",
+            "es": "Nieve nueva en 24 h (cm)"
+          }
+        },
+        {
+          "key": "lifts_open",
+          "type": "number",
+          "label": {
+            "en": "Open lifts",
+            "fr": "Remontées ouvertes",
+            "de": "Offene Lifte",
+            "es": "Remontes abiertos"
+          }
+        }
+      ]
+    },
+    {
+      "key": "resort_unreachable",
+      "label": {
+        "en": "Snow report unavailable",
+        "fr": "Bulletin indisponible",
+        "de": "Schneebericht nicht verfügbar",
+        "es": "Parte de nieve no disponible"
+      },
+      "description": {
+        "en": "The snow report of a resort can no longer be read.",
+        "fr": "Le bulletin d'une station ne peut plus être lu.",
+        "de": "Der Schneebericht eines Skigebiets kann nicht mehr gelesen werden.",
+        "es": "El parte de nieve de una estación ya no se puede leer."
+      },
+      "fields": [
+        {
+          "key": "resort",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Resort",
+            "fr": "Station",
+            "de": "Skigebiet",
+            "es": "Estación"
+          }
+        },
+        {
+          "key": "reason",
+          "type": "multi_select",
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          },
+          "options": [
+            {
+              "value": "blocked",
+              "label": {
+                "en": "Refused by the source",
+                "fr": "Refusé par la source",
+                "de": "Von der Quelle abgelehnt",
+                "es": "Rechazado por la fuente"
+              }
+            },
+            {
+              "value": "not_found",
+              "label": {
+                "en": "Resort not found",
+                "fr": "Station introuvable",
+                "de": "Skigebiet nicht gefunden",
+                "es": "Estación no encontrada"
+              }
+            },
+            {
+              "value": "unauthorized",
+              "label": {
+                "en": "API key refused",
+                "fr": "Clé d'API refusée",
+                "de": "API-Schlüssel abgelehnt",
+                "es": "Clave de API rechazada"
+              }
+            },
+            {
+              "value": "unavailable",
+              "label": {
+                "en": "Source unreachable",
+                "fr": "Source injoignable",
+                "de": "Quelle nicht erreichbar",
+                "es": "Fuente no disponible"
+              }
+            },
+            {
+              "value": "no_report",
+              "label": {
+                "en": "No report published",
+                "fr": "Aucun bulletin publié",
+                "de": "Kein Bericht veröffentlicht",
+                "es": "Ningún parte publicado"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "resort_name",
+          "type": "string",
+          "label": {
+            "en": "Resort name",
+            "fr": "Nom de la station",
+            "de": "Name des Skigebiets",
+            "es": "Nombre de la estación"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "get_snow_report",
+      "label": {
+        "en": "Read a snow report",
+        "fr": "Lire un bulletin d'enneigement",
+        "de": "Schneebericht abrufen",
+        "es": "Leer un parte de nieve"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Read the snow report of a resort now, for the next actions of the scene.",
+        "fr": "Lit maintenant le bulletin d'une station, pour les actions suivantes de la scène.",
+        "de": "Ruft jetzt den Schneebericht eines Skigebiets ab, für die nächsten Aktionen der Szene.",
+        "es": "Lee ahora el parte de nieve de una estación, para las siguientes acciones de la escena."
+      },
+      "timeout_seconds": 45,
       "fields": [
         {
-          "key": "device",
+          "key": "resort",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Resort",
+            "fr": "Station",
+            "de": "Skigebiet",
+            "es": "Estación"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "reachable",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Report read",
+            "fr": "Bulletin lu",
+            "de": "Bericht gelesen",
+            "es": "Parte leído"
+          }
+        },
+        {
+          "key": "resort_name",
+          "type": "string",
+          "label": {
+            "en": "Resort name",
+            "fr": "Nom de la station",
+            "de": "Name des Skigebiets",
+            "es": "Nombre de la estación"
+          }
+        },
+        {
+          "key": "status",
+          "type": "string",
+          "label": {
+            "en": "Status (open, closed, unknown)",
+            "fr": "État (open, closed, unknown)",
+            "de": "Status (open, closed, unknown)",
+            "es": "Estado (open, closed, unknown)"
+          }
+        },
+        {
+          "key": "snow_mountain",
+          "type": "number",
+          "label": {
+            "en": "Snow depth on the mountain (cm)",
+            "fr": "Neige au sommet (cm)",
+            "de": "Schneehöhe Berg (cm)",
+            "es": "Nieve en la cima (cm)"
+          }
+        },
+        {
+          "key": "snow_valley",
+          "type": "number",
+          "label": {
+            "en": "Snow depth in the valley (cm)",
+            "fr": "Neige en bas (cm)",
+            "de": "Schneehöhe Tal (cm)",
+            "es": "Nieve en el valle (cm)"
+          }
+        },
+        {
+          "key": "new_snow",
+          "type": "number",
+          "label": {
+            "en": "New snow in 24 h (cm)",
+            "fr": "Neige fraîche en 24 h (cm)",
+            "de": "Neuschnee in 24 h (cm)",
+            "es": "Nieve nueva en 24 h (cm)"
+          }
+        },
+        {
+          "key": "lifts_open",
+          "type": "number",
+          "label": {
+            "en": "Open lifts",
+            "fr": "Remontées ouvertes",
+            "de": "Offene Lifte",
+            "es": "Remontes abiertos"
+          }
+        },
+        {
+          "key": "snow_condition",
+          "type": "string",
+          "label": {
+            "en": "Snow condition",
+            "fr": "État de la neige",
+            "de": "Schneezustand",
+            "es": "Estado de la nieve"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_snow_reports",
+      "label": {
+        "en": "Refresh the snow reports",
+        "fr": "Actualiser les bulletins d'enneigement",
+        "de": "Schneeberichte aktualisieren",
+        "es": "Actualizar los partes de nieve"
+      },
+      "description": {
+        "en": "Read the snow reports of every followed resort now.",
+        "fr": "Lit maintenant les bulletins de toutes les stations suivies.",
+        "de": "Ruft jetzt die Schneeberichte aller verfolgten Skigebiete ab.",
+        "es": "Lee ahora los partes de nieve de todas las estaciones seguidas."
+      },
+      "timeout_seconds": 120,
+      "outputs": [
+        {
+          "key": "refreshed",
+          "type": "number",
+          "label": {
+            "en": "Resorts read",
+            "fr": "Stations lues",
+            "de": "Gelesene Skigebiete",
+            "es": "Estaciones leídas"
+          }
+        },
+        {
+          "key": "failed",
+          "type": "number",
+          "label": {
+            "en": "Resorts failed",
+            "fr": "Stations en échec",
+            "de": "Fehlgeschlagene Skigebiete",
+            "es": "Estaciones con error"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "snow_report",
+      "label": {
+        "en": "Snow report",
+        "fr": "Bulletin d'enneigement",
+        "de": "Schneebericht",
+        "es": "Parte de nieve"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Snow depths, fresh snow, open lifts and status of a resort.",
+        "fr": "Enneigement, neige fraîche, remontées ouvertes et état d'une station.",
+        "de": "Schneehöhen, Neuschnee, offene Lifte und Status eines Skigebiets.",
+        "es": "Nieve, nieve nueva, remontes abiertos y estado de una estación."
+      },
+      "icon": "cloud-snow",
+      "settings": [
+        {
+          "key": "resort",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Resort",
+            "fr": "Station",
+            "de": "Skigebiet",
+            "es": "Estación"
+          }
+        }
+      ],
+      "action_timeout_seconds": 120
     }
   ]
 }

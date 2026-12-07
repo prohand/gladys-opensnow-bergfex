@@ -32,15 +32,19 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+src/snow.js                       snow service: followed resorts, refresh loop, states, events
+src/providers/                    the sources: bergfex.js (resort pages), opensnow.js (API), http.js
+src/resorts.js                    resorts read from the config (source + platform id)
+src/devices/index.js              discovery list + resort lookup by external id
+src/devices/resort.js             the resort device (features, states)
+src/events.js                     scene triggers (manifest `scene_triggers`), pure diff of two reports
+src/actions.js                    Configuration screen button (manifest `actions`)
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+docs/*.md                         user documentation (en, fr, de, es), re-hosted by Gladys (mandatory)
+test/                             node --test, against the SDK's fake Gladys; fixtures in test/fixtures/
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 

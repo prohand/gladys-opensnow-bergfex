@@ -13,5 +13,19 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the OpenSnow / Bergfex integration, created from the Gladys JavaScript template.
+- Snow reports of ski resorts from bergfex (public resort pages, no account) and from the OpenSnow API (partner API key): one device per resort with its status, snow depths on the mountain and in the valley, fresh snow, open lifts, snow condition, open pistes and avalanche danger (bergfex) or open runs (OpenSnow).
+- Configurable refresh interval (15 to 1440 minutes) and a "Check the resorts" button in the Configuration screen.
+- Scene triggers: fresh snow, resort opened or closed, new snow report, snow report unavailable.
+- Scene actions: read a snow report, refresh the snow reports.
+- "Snow report" dashboard widget.
+- Documentation in English, French, German and Spanish, and a cover image.
+
+### Changed
+
+- `@gladysassistant/integration-sdk` checked at its latest version (0.16.1).
+
+### Removed
+
+- The template examples: demo devices, Open-Meteo weather driver, demo scene trigger, scene action and widget.
 
 [Unreleased]: https://github.com/prohand/gladys-opensnow-bergfex/commits/main

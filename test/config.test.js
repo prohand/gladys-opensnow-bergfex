@@ -1,33 +1,41 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeConfig, DEFAULT_CONFIG } from '../src/config.js';
+import {
+  DEFAULT_CONFIG,
+  MAX_UPDATE_INTERVAL,
+  MIN_UPDATE_INTERVAL,
+  normalizeConfig,
+} from '../src/config.js';
 
 test('normalizeConfig returns the defaults when called with no argument', () => {
   assert.deepEqual(normalizeConfig(), DEFAULT_CONFIG);
 });
 
-test('normalizeConfig keeps user values over the defaults', () => {
-  const config = normalizeConfig({ latitude: 45.5, longitude: -73.6, unit: 'fahrenheit' });
-  assert.equal(config.latitude, 45.5);
-  assert.equal(config.longitude, -73.6);
-  assert.equal(config.unit, 'fahrenheit');
+test('normalizeConfig keeps user values over the defaults, trimmed', () => {
+  const config = normalizeConfig({
+    bergfex_resorts: ' tignes ',
+    opensnow_api_key: ' key ',
+    opensnow_resorts: 'alta',
+    update_interval: 60,
+  });
+  assert.equal(config.bergfex_resorts, 'tignes');
+  assert.equal(config.opensnow_api_key, 'key');
+  assert.equal(config.opensnow_resorts, 'alta');
+  assert.equal(config.update_interval, 60);
 });
 
-test('normalizeConfig coerces numeric strings coming from a form', () => {
-  const config = normalizeConfig({ latitude: '48.8', longitude: '2.3', poll_frequency: '600' });
-  assert.equal(config.latitude, 48.8);
-  assert.equal(config.longitude, 2.3);
-  assert.equal(config.poll_frequency, 600);
-  assert.equal(typeof config.poll_frequency, 'number');
+test('normalizeConfig coerces the interval sent as a string and keeps it in bounds', () => {
+  assert.equal(normalizeConfig({ update_interval: '45' }).update_interval, 45);
+  assert.equal(normalizeConfig({ update_interval: 1 }).update_interval, MIN_UPDATE_INTERVAL);
+  assert.equal(normalizeConfig({ update_interval: 99999 }).update_interval, MAX_UPDATE_INTERVAL);
+  assert.equal(
+    normalizeConfig({ update_interval: 'often' }).update_interval,
+    DEFAULT_CONFIG.update_interval,
+  );
 });
 
-test('normalizeConfig falls back to the default for a missing numeric field', () => {
-  const config = normalizeConfig({ unit: 'celsius' });
-  assert.equal(config.poll_frequency, DEFAULT_CONFIG.poll_frequency);
-});
-
-test('GLADYS_PREFER_LOCAL defaults to true and only an explicit false disables it', () => {
-  assert.equal(normalizeConfig().GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: true }).GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: false }).GLADYS_PREFER_LOCAL, false);
+test('normalizeConfig turns missing or non-text values into empty texts', () => {
+  const config = normalizeConfig({ bergfex_resorts: null, opensnow_api_key: 42 });
+  assert.equal(config.bergfex_resorts, '');
+  assert.equal(config.opensnow_api_key, '');
 });

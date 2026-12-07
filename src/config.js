@@ -2,30 +2,44 @@
 // Integration configuration.
 //
 // The configuration is filled in by the user in Gladys, from the `config_schema`
-// declared in `gladys-assistant-integration.json`. The SDK fetches it for you
-// (`gladys.getConfig()`) and notifies you of every change through
-// `gladys.onConfigUpdated()`.
+// declared in `gladys-assistant-integration.json`. The SDK fetches it
+// (`gladys.getConfig()`) and notifies every change (`gladys.onConfigUpdated()`).
 //
-// This module only provides defaults and normalizes the received object, so the
-// rest of the code never has to deal with `undefined`.
+// This module provides the defaults and normalizes the received object, so the
+// rest of the code never deals with `undefined` or with numbers sent as strings.
 // -----------------------------------------------------------------------------
 
+// Bounds of the refresh interval, in minutes. Snow reports are published once
+// or twice a day: polling faster only loads the sources (same bounds as the
+// Home Assistant integration).
+export const MIN_UPDATE_INTERVAL = 15;
+export const MAX_UPDATE_INTERVAL = 1440;
+
 // Defaults: they MUST stay consistent with the `default` values declared in the
-// `config_schema` of the manifest.
+// `config_schema` of the manifest (test/manifest.test.js checks it).
 export const DEFAULT_CONFIG = {
-  latitude: 48.8566, // Paris
-  longitude: 2.3522,
-  unit: 'celsius', // 'celsius' | 'fahrenheit'
-  // Seconds between two reads of the polled sensors. Gladys polls at most once
-  // a minute: slower intervals are applied by skipping polls (see
-  // createPoller in src/devices/index.js).
-  poll_frequency: 300,
-  // Reserved key (NOT in config_schema): because the manifest declares both
-  // 'local' and 'cloud' in its `transports` field, Gladys shows a standard
-  // "Prefer the local connection" toggle and sends the user's choice here.
-  // Read-only for the integration; defaults to true.
-  GLADYS_PREFER_LOCAL: true,
+  // Comma-separated bergfex resorts: the path of the resort page
+  // ("serfaus-fiss-ladis") or its full URL.
+  bergfex_resorts: '',
+  // OpenSnow API key (commercial partners only) and the resorts to follow
+  // there, as slugs ("alta") or numeric ids.
+  opensnow_api_key: '',
+  opensnow_resorts: '',
+  // Minutes between two refreshes of every resort.
+  update_interval: 30,
 };
+
+function asText(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function clampInterval(value) {
+  const minutes = Number(value);
+  if (!Number.isFinite(minutes)) {
+    return DEFAULT_CONFIG.update_interval;
+  }
+  return Math.min(MAX_UPDATE_INTERVAL, Math.max(MIN_UPDATE_INTERVAL, Math.round(minutes)));
+}
 
 /**
  * Merge the user config with the defaults.
@@ -35,11 +49,9 @@ export function normalizeConfig(raw = {}) {
   return {
     ...DEFAULT_CONFIG,
     ...raw,
-    // Force the types: config may arrive as strings from a form.
-    latitude: Number(raw.latitude ?? DEFAULT_CONFIG.latitude),
-    longitude: Number(raw.longitude ?? DEFAULT_CONFIG.longitude),
-    poll_frequency: Number(raw.poll_frequency ?? DEFAULT_CONFIG.poll_frequency),
-    // The preference is a boolean; anything but an explicit false means true.
-    GLADYS_PREFER_LOCAL: raw.GLADYS_PREFER_LOCAL !== false,
+    bergfex_resorts: asText(raw.bergfex_resorts),
+    opensnow_api_key: asText(raw.opensnow_api_key),
+    opensnow_resorts: asText(raw.opensnow_resorts),
+    update_interval: clampInterval(raw.update_interval ?? DEFAULT_CONFIG.update_interval),
   };
 }

@@ -1,6 +1,6 @@
 {
   "name": "gladys-opensnow-bergfex",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Gladys Assistant integration: snow reports of ski resorts from bergfex and OpenSnow.",
   "type": "module",

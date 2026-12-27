@@ -16,6 +16,7 @@
 
 import { ERROR_CODES, SnowSourceError, httpGet } from './http.js';
 import { RESORT_STATUS, emptyReport, statusFromLifts } from './report.js';
+import { dateFormatter } from '../dateFormatter.js';
 
 export const BERGFEX_BASE_URL = 'https://www.bergfex.com';
 
@@ -107,7 +108,7 @@ export function avalancheLevelFrom(text) {
 
 // Calendar date in the resort time zone, "YYYY-MM-DD".
 function zonedDate(date) {
-  return new Intl.DateTimeFormat('en-CA', {
+  return dateFormatter('en-CA', {
     timeZone: BERGFEX_TIME_ZONE,
     year: 'numeric',
     month: '2-digit',

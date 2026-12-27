@@ -17,6 +17,7 @@ import { resortPageUrl, sourceName } from './providers/index.js';
 import { RESORT_STATUS } from './providers/report.js';
 import { NO_RESORT_MESSAGE } from './snow.js';
 import { nameFromId, SOURCES } from './resorts.js';
+import { dateFormatter } from './dateFormatter.js';
 
 const logger = createLogger({ name: 'widgets' });
 
@@ -125,9 +126,7 @@ export function formatReportTime(updatedAt, language = 'en') {
     return truncate(String(updatedAt), 40);
   }
   try {
-    return new Intl.DateTimeFormat(language, { dateStyle: 'short', timeStyle: 'short' }).format(
-      date,
-    );
+    return dateFormatter(language, { dateStyle: 'short', timeStyle: 'short' }).format(date);
   } catch {
     return date.toISOString().slice(0, 16).replace('T', ' ');
   }
